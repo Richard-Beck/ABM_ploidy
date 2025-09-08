@@ -28,7 +28,7 @@ public class Resources {
     public Resources(OnLatticeGrid G, int xdim, int ydim) {
         this.onlatticeGrid=G;
         currV = new UIGrid(G.xDim, G.yDim,  G.scaleFactor, G.visualiseA);
-        non_dim_diff_rate=(G.Params.Resource_diff_rate*G.dt)/Math.pow(Params.spaceStep,2);
+        non_dim_diff_rate=(G.Params.Resource_diff_rate*G.Params.dt)/Math.pow(Params.spaceStep,2);
         pdegrid2d = new PDEGrid2D(xdim, ydim,true,true);
 
     }
@@ -61,6 +61,7 @@ public class Resources {
     public  void Drawvessels(){
         for (int x = 0; x < onlatticeGrid.xDim; x++) {
             for(int y=0;y<onlatticeGrid.yDim; y++) {
+               // currV.SetPix(x, y,  HeatMapRGB(Math.pow(pdegrid2d.Get(x, y)/Params.vssl_bdary_value,0.25)));// Scale for visual purposes
                 currV.SetPix(x, y,  HeatMapRGB(pdegrid2d.Get(x, y)/Params.vssl_bdary_value));// Scale for visual purposes
             }
         }

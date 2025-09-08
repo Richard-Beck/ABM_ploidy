@@ -59,12 +59,8 @@ public class OnLatticeGrid extends AgentGrid2D<Cell> implements SerializableMode
 
     double initialSizeProp; // Initial cell density relative to (physical) carrying capacity
     double rFrac = 0.05; // Initial resistance fraction in [0,1]
-    double divisionRate_S = Params.natural_growth_rate; // Proliferation rate of sensitive cells in d^-1. Proliferation will be attempted at this rate.
-    double divisionRate_R = Params.natural_growth_rate; // Proliferation rate of resistant cells in d^-1
     double movementRate_S = Params.movementRate_S; // Movement rate of sensitive cells in d^-1. Movement will be attempted at this rate.
     double movementRate_R = 0; // Movement rate of resistant cells in d^-1.
-    double deathRate_S = Params.natural_death_rate; // Natural death rate of sensitive cells in d^-1. Mean life span of a cell will be 1/k
-    double deathRate_R = Params.natural_death_rate;// Natural death rate of resistant cells in d^-1.
     double drugKillProportion = Params.drugKillProportion;//0.75; // Drug induced death rate in d^-1.
     int[] hood = Util.VonNeumannHood(false); // Define division in von Neumann neighbourhood.
     // Argument indicates that we don't want the center position returned (can only divide into neighbouring squares).
@@ -103,15 +99,6 @@ public class OnLatticeGrid extends AgentGrid2D<Cell> implements SerializableMode
     int[][] baseKaryotype = new int[Params.xDim * Params.yDim][22];
     int[] diploidKaryotype = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
 
-
-
-    /**
-     * Select location to initialize cell population [0-6]:
-     * 0 = User input; 1= Center, 2=Top right, 3=Top left, 4=Bottom right etc
-     */
-
-    //$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
-    //$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
     // Helper variables
     int tIdx = 0;
     double diffIdx=0.0;
@@ -159,7 +146,7 @@ public class OnLatticeGrid extends AgentGrid2D<Cell> implements SerializableMode
         OnLatticeGrid myModel = new OnLatticeGrid(Params.xDim, Params.yDim);
         myModel.SetSeed(myModel.seed);
         myModel.exporter = new ExportData(outputPath,path2Params);
-        myModel.resources = new Resources(myModel, myModel.xDim, myModel.yDim);;
+        myModel.resources = new Resources(myModel, myModel.xDim, myModel.yDim);
         myModel.resources.initialize_vessels(Params.path2Vessels);
         myModel.resources.vessels2Indices();
 
@@ -189,7 +176,7 @@ public class OnLatticeGrid extends AgentGrid2D<Cell> implements SerializableMode
     public void InitCells(int N){
         double seedingDensity = (double) (N) /(xDim*yDim);
         for(int i = 0; i<xDim*yDim; i++){
-            if(rn.Double()<seedingDensity){
+            if(!helper.IsMember(i, resources.vessel_indices) & rn.Double()<seedingDensity){
                 Cell c = NewAgentSQ(i);
                 c.init(0,diploid_karyotype);
                 c.Draw();
@@ -229,7 +216,7 @@ public class OnLatticeGrid extends AgentGrid2D<Cell> implements SerializableMode
     while (!done) {
         PrintStatus(tIdx);
 
-        double simTimeAdded = resources.relaxUntil(Params.diffusion_tol, 1000);
+        double simTimeAdded = resources.relaxUntil(Params.diffusion_tol, 200);
         resources.Drawvessels();
 
         double meanO2 = helper.getTotalO2ConcInTheGrid(resources.pdegrid2d) / (xDim * yDim);

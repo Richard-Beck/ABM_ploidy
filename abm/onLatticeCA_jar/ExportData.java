@@ -95,7 +95,8 @@ public class ExportData{
         FileIO karyotype_Location = new FileIO(karyotypeFolder+"/"+currentTime +".csv","w");
         for (Cell c : G) {
             int k = c.Isq();
-            karyotype_Location.Write(G.ItoX(k) +","+ G.ItoY(k));
+            karyotype_Location.Write(G.ItoX(k) +","+ G.ItoY(k)+",");
+            karyotype_Location.Write(String.valueOf(c.cancerous));
             for(int m=0;m<22;m++)  karyotype_Location.Write(","+c.karyotype[m]);
             karyotype_Location.Write("\n");
         }

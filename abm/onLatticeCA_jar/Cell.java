@@ -42,9 +42,6 @@ public class  Cell extends AgentSQ2Dunstackable<OnLatticeGrid> {
     final public int[] karyotype = new int[22];
 
     public int ChromToChange;
-
-    private int copyNumberChange;
-
     public int hash;
     helperMethods helper = new helperMethods();
     public double[] consumption = new double[3];
@@ -56,23 +53,30 @@ public class  Cell extends AgentSQ2Dunstackable<OnLatticeGrid> {
         for(int i = 0; i<karyotype.length; i++){
             karyotype[i] = kary[i];
         }
-        ko = Params.consumption_MM_constant;
+        
         hash = Arrays.hashCode(karyotype);   // unique identity generated for each cell based on karyotype
-        deathRate = Params.natural_death_rate;
+        
+        // in the following loops, divison and death rates are set as Vmax but later overridden as Vmax.
+        // this is potnetially confusing and should be changed ASAP. NB setting ko here *IS* necessary
+        // otherwise lower code will break. \RJB.
         if (Util.ArrayMean(karyotype) == 2) {
             cancerous = false;
-            divisionRate = Params.natural_growth_rate;
+            deathRate = Params.normal_death_rate;
+            ko = Params.normal_consumption_MM_constant;
+            divisionRate = Params.normal_growth_rate;
             Vo = Params.normal_oxygen_consumption_rate;
         } else {
             cancerous = true;
-            divisionRate = Params.cancer_cell_growth_rate;
+            deathRate = Params.cancer_death_rate;
+            ko = Params.cancer_consumption_MM_constant;
+            divisionRate = Params.cancer_growth_rate;
             Vo = Params.cancer_oxygen_consumption_rate;
         }
 
         setMissegregationRate(karyotype, cancerous);
 
-        // I'm not sure if this resistance actually does anything, but better leave it in
-        // for now
+        // I'm not sure if this actually does anything, but better leave it in
+        // for now \RJB
         if (resistance == 0) {
             movementRate = G.movementRate_S;
         } else {
@@ -93,12 +97,26 @@ public class  Cell extends AgentSQ2Dunstackable<OnLatticeGrid> {
         }
     }
     boolean HasSpace() {
-        if(cancerous){
-            return MapEmptyHood(G.hood) > 0;
-        }else{
-            return MapEmptyHood(G.hood) >1;
-        }
+        return MapEmptyHood(G.hood)>0;
     }
+
+    double parameter_mutate(double curr, double max){
+        // a very simple helper to allow parameters to change via mutation
+        // assumed that the parameter ranges 0-max and mutations bias towards midpoint of that range
+        double k = 0.15; // higher values -> more deterministic ()
+        double sigma = 0.4;
+        double x = curr/ max;
+        x = Math.min(Math.max(x, 1e-9), 1 - 1e-9);
+        double y = Math.log(x/(1.0 - x));
+        y += k*(0.0 - y) + sigma*G.rn.Double();
+        double xn = 1.0/(1.0 + Math.exp(-y));
+        return xn*max;
+    }
+
+    void cell_mutate(){
+        
+    }
+
     void missegregate(int N, int X, Cell daughter){
         final int nChr = karyotype.length;
 
@@ -151,11 +169,14 @@ public class  Cell extends AgentSQ2Dunstackable<OnLatticeGrid> {
     void make_cancerous(){
         cancerous= true;
         Vo = Params.cancer_oxygen_consumption_rate;
-        divisionRate = Params.cancer_cell_growth_rate;
+        divisionRate = Params.cancer_growth_rate;
+        missegregationRate = Params.cancer_cell_mis_seg_rate;
     }
     void Divide() {
         int nOpts = MapEmptyHood(G.hood);
         if (nOpts == 0) return;
+       // double fracFree = nOpts / 4.0;   
+        //if (G.rn.Double() > fracFree) return;
 
         int iDaughter = G.hood[G.rn.Int(nOpts)];
         if (helper.IsMember(iDaughter, G.resources.vessel_indices)) return;
@@ -216,31 +237,27 @@ public class  Cell extends AgentSQ2Dunstackable<OnLatticeGrid> {
         if(cancerous){
             missegregationRate =Params.cancer_cell_mis_seg_rate;
         }else{
-            missegregationRate =Params.normal_cell_mis_seg_rate;//(Util.ArraySum(karyotype)*Params.natural_mis_seg_rate)/(Params.misRateWeight);
-
+            missegregationRate =Params.normal_cell_mis_seg_rate;
         }
     }
 
 
-    public void setDivisionRate(){ //concentration dependent division rate
-        double O2concentration=G.resources.pdegrid2d.Get(Isq());
+    public void setDivisionRate() {
+        double O2 = G.resources.pdegrid2d.Get(Isq());
         if(cancerous){
-            divisionRate=(O2concentration * Params.cancer_cell_growth_rate) /
-                    (Util.ArrayMean(karyotype) * Params.growth_michaelis_menten_constant + O2concentration);
-        }else {
-            divisionRate = (O2concentration * Params.natural_growth_rate) /
-                    ((Util.ArrayMean(karyotype) * Params.growth_michaelis_menten_constant + O2concentration));
+            divisionRate = (O2 * Params.cancer_growth_rate) / (Params.cancer_growth_MM_constant+ O2);
+        }else{
+            divisionRate = (O2 * Params.normal_growth_rate) / (Params.normal_growth_MM_constant + O2);
         }
     }
 
     public void setDeathRate(){ //concentration dependent death rate
         double O2concentration=G.resources.pdegrid2d.Get(Isq());
-        double death=(Params.natural_death_rate)*(1-O2concentration/ ( O2concentration + Params.death_michaelis_menten_constant));
-        if(cancerous) {
-            deathRate = death/20;
+        if(cancerous){
+            deathRate=(Params.cancer_death_rate)*(1-O2concentration/ ( O2concentration + Params.cancer_death_MM_constant));
         }else{
-            deathRate=death;
-        }
+            deathRate=(Params.normal_death_rate)*(1-O2concentration/ ( O2concentration + Params.normal_death_MM_constant));
+        }    
     }
 
 

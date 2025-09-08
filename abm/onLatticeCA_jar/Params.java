@@ -49,20 +49,15 @@ public class Params {
      */
     static double drugKillProportion = 0;//0.75; // Drug induced death rate in d^-1.
     static double misRateWeight; //Weight for computing missegregation rate of cells
-    static double natural_mis_seg_rate;
     static double cancer_cell_mis_seg_rate;
     static double normal_cell_mis_seg_rate;
-    //static double natural_mis_seg_rate_cancer=0.0075;
-    //static double[] misSegRateValues={0.005};
-    //static int[] tEndValues={300};
 
-    static double  natural_death_rate;//=0.031;
-    static double  natural_growth_rate;//=0.063;
-    static double cancer_cell_growth_rate;
+    static double  normal_death_rate;//=0.031;
+    static double  normal_growth_rate;//=0.063;
+    static double cancer_growth_rate;
+    static double cancer_death_rate;
 
     static int runGUI = 1;
-
-
 
     //Oxygen Diffusion parameters
     static double Resource_diff_rate;//Math.pow(10,-5);;//Math.pow(10,-5);// Math.pow(10,-5) 0.864 cm2 per day
@@ -78,7 +73,6 @@ public class Params {
     static double IniO2ConcScaling=Math.pow(10,-3)/2;//MTB .0001 to account for 10^4 conversion, and
     static double diff_vis_scale;//Math.pow(10,1);//  This scales the small oxygen values for visualization purposes
     static double normal_oxygen_consumption_rate;
-    // MTB 10^-3 to convert to mg/cm^3
     static double cancer_oxygen_consumption_rate;
 
     static boolean Resource_on;
@@ -99,9 +93,14 @@ public class Params {
     //Other rates
     static double dt;// = 1; // Time step in d
     static int tEnd;// simulation end time
-    static double consumption_MM_constant; //Consumption Michaelis Menten constant
-    static double growth_michaelis_menten_constant;
-    static double death_michaelis_menten_constant;
+ 
+     static double normal_growth_MM_constant;
+    static double normal_consumption_MM_constant;
+    static double normal_death_MM_constant;
+
+    static double cancer_growth_MM_constant;
+    static double cancer_consumption_MM_constant;
+    static double cancer_death_MM_constant;
 
     //Data writing
     static boolean writeO2Data=false; //write oxygen concentration data per grid cell and total concentration in the tissue at specified  time points
