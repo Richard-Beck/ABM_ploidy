@@ -98,7 +98,7 @@ public class DivisionDeathMutation extends AgentGrid2D<CellEx> {
     public static void main(String[]args){
         ArrayList<Double[]>out=new ArrayList<>();
         //int x=500,y=500,scaleFactor=2;
-        int x=1000,y=1000,scaleFactor=1;
+        int x=500,y=500,scaleFactor=1;
         GridWindow vis=new GridWindow(x,y,scaleFactor);//used for visualization
         DivisionDeathMutation grid=new DivisionDeathMutation(x,y,vis);
         grid.InitTumor(5);

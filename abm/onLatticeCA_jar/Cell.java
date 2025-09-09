@@ -9,8 +9,6 @@ import HAL.Gui.UIGrid;
 import HAL.Util;
 import HAL.Rand;
 
-import java.sql.SQLOutput;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Random;
 
@@ -173,6 +171,10 @@ public class  Cell extends AgentSQ2Dunstackable<OnLatticeGrid> {
         missegregationRate = Params.cancer_cell_mis_seg_rate;
     }
     void Divide() {
+        //if(this.Xsq()==199 || this.Ysq()==199){
+          //  int nOpts = MapEmptyHood(G.hood);
+            //G.GetAgent(nOpts)
+        //} 
         int nOpts = MapEmptyHood(G.hood);
         if (nOpts == 0) return;
        // double fracFree = nOpts / 4.0;   

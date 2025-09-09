@@ -4,7 +4,7 @@ xDim 200
 yDim 200
 dt 1.0
 diffusion_dt 0.01
-tEnd 1000
+tEnd 1500
 Resource_diff_rate 86.4
 Resource_flux 1000.0
 initial_oxygen_conc 0.00
@@ -32,4 +32,4 @@ imageFrequency 20
 writeFrequency 20
 diffusion_tol 0.001
 runGUI 1
-path2Vessels input/capillaries.txt
+path2Vessels input/XE1_vessels.txt

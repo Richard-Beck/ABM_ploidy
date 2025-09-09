@@ -29,7 +29,7 @@ public class Resources {
         this.onlatticeGrid=G;
         currV = new UIGrid(G.xDim, G.yDim,  G.scaleFactor, G.visualiseA);
         non_dim_diff_rate=(G.Params.Resource_diff_rate*G.Params.dt)/Math.pow(Params.spaceStep,2);
-        pdegrid2d = new PDEGrid2D(xdim, ydim,true,true);
+        pdegrid2d = new PDEGrid2D(xdim, ydim,false,false);
 
     }
     public Resources(){

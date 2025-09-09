@@ -107,7 +107,7 @@ public class OnLatticeGrid extends AgentGrid2D<Cell> implements SerializableMode
 
     Rand rn; // Random number generator
     Rand rn_ICs; // Random number generator for initial conditions
-    int seed = 42;//Math.abs(random.nextInt());
+    int seed = 1;//Math.abs(random.nextInt());
 
     int verboseLevel = 1;
     double printFrequency = 3; // Frequency at which output is printed to the screen
