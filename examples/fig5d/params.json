@@ -1,0 +1,36 @@
+{
+  "grid": { "W": 390, "H": 390 },
+  "steps": 20001,
+  "abm_hours_per_step": 1,
+  "seed": 42,
+  "initial": { "N0": 75000, "producer_frac": 0.01, "consumer_radius": 20 },
+  "genomes": {
+  "producer": { "p_die": 0.0, "p_move": 0.0, "p_divide": 0.0 },
+  "consumer": { "p_die": 0.1, "p_move": 0.30, "p_divide": 0.06, "consume_rate": 0.02, "p_mis": 0.01 },
+    "consumer_subtypes": [
+      { "subtype": 0, "alpha": 0.02,  "Vmax": 135,  "Km": 0.00625, "mm_Km_die": 0.00625, "q": 0.0,   "p_move": 0.00 },
+      { "subtype": 1, "alpha": 0.80,  "Vmax": 270,  "Km": 0.003125, "mm_Km_die": 0.003125, "q": 1e-4,  "p_move": 0.2  }
+      ]
+  },
+  "rd": { "sigma": 1.5, "substeps": 1, "bc": "reflect", "device": 0,
+          "producer_value": 0.056, "init": 0.0, "ticks_per_step": 100,
+          "Km": 0.00625, "D": 86.4, "dx_mm": 0.02 },
+  "output": { "out_dir": "out", "types_ppm": true, "rd_ppm": true, "cells_csv": false, "rd_csv": false, "every": 5000 },
+  "input": {
+    "producers_file": "inputs/producers.csv",
+    "neutrals_file": "inputs/boundary.csv",
+    "consumers_file": "",
+    "tensor_file": "inputs/alignment.csv",
+    "consumer_groups": [
+      { "file": "inputs/normal.csv", "subtype": 0 },
+      { "file": "inputs/cancer.csv", "subtype": 1 }
+    ]
+  },
+  "visual": {
+    "consumer_palette": ["#3232ff", "#ff32ff", [0,184,148]],
+    "karyotype_palette": [
+      [31,119,180],[255,127,14],[44,160,44],[214,39,40],[148,103,189],
+      [140,86,75],[227,119,194],[127,127,127],[188,189,34],[23,190,207]
+    ]
+  }
+}
